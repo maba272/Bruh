@@ -48,7 +48,6 @@
       transition: transform 0.24s ease-out;
       will-change: transform;
       pointer-events: auto;
-      background-color: var(--pronote-green);
     }
 
     .smart-header.is-hidden {
@@ -62,11 +61,12 @@
       user-select: none;
     }
 
-    /* Image principale décalée exactement de la hauteur de l'en-tête */
+    /* Image principale remontée légèrement pour masquer la bordure verte résiduelle */
     .pronote-img {
       display: block;
       width: 100%;
       height: auto;
+      margin-top: -12px;
       cursor: pointer;
       user-select: none;
     }
@@ -199,7 +199,6 @@
     const smartHeader = document.getElementById('smartHeader');
     const headerImg = document.getElementById('headerImg');
 
-    // Ajuste automatiquement l'espace en haut pour que l'en-tête et le fond ne se chevauchent jamais
     function syncHeaderSpacing() {
       const headerHeight = smartHeader.offsetHeight;
       if (headerHeight > 0) {
@@ -237,7 +236,6 @@
       }
     }, { passive: true });
 
-    // Effet de chargement au clic / toucher sur l'image
     const img = document.getElementById('targetImage');
     const overlay = document.getElementById('loaderOverlay');
     let hideTimeout;
