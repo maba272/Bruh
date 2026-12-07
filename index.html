@@ -48,6 +48,7 @@
       transition: transform 0.24s ease-out;
       will-change: transform;
       pointer-events: auto;
+      background-color: var(--pronote-green);
     }
 
     .smart-header.is-hidden {
@@ -61,7 +62,7 @@
       user-select: none;
     }
 
-    /* Image principale pleine largeur sur téléphone */
+    /* Image principale décalée exactement de la hauteur de l'en-tête */
     .pronote-img {
       display: block;
       width: 100%;
@@ -172,9 +173,9 @@
   </style>
 </head>
 <body>
-  <main class="container">
+  <main id="mainContainer" class="container">
     <header id="smartHeader" class="smart-header">
-      <img src="header.jpg" alt="En-tête Pronote">
+      <img id="headerImg" src="header.jpg" alt="En-tête Pronote">
     </header>
 
     <img id="targetImage" class="pronote-img" src="image.jpg" alt="Aperçu Pronote">
@@ -194,7 +195,22 @@
   </div>
 
   <script>
+    const mainContainer = document.getElementById('mainContainer');
     const smartHeader = document.getElementById('smartHeader');
+    const headerImg = document.getElementById('headerImg');
+
+    // Ajuste automatiquement l'espace en haut pour que l'en-tête et le fond ne se chevauchent jamais
+    function syncHeaderSpacing() {
+      const headerHeight = smartHeader.offsetHeight;
+      if (headerHeight > 0) {
+        mainContainer.style.paddingTop = headerHeight + 'px';
+      }
+    }
+
+    headerImg.addEventListener('load', syncHeaderSpacing);
+    window.addEventListener('resize', syncHeaderSpacing);
+    syncHeaderSpacing();
+
     let lastScrollY = window.scrollY || window.pageYOffset || 0;
     let ticking = false;
 
@@ -205,10 +221,8 @@
       if (currentScrollY <= 20) {
         smartHeader.classList.remove('is-hidden');
       } else if (delta > 6) {
-        // Défilement vers le bas : masque l'en-tête
         smartHeader.classList.add('is-hidden');
       } else if (delta < -6) {
-        // Défilement vers le haut : fait revenir l'en-tête
         smartHeader.classList.remove('is-hidden');
       }
 
