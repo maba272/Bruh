@@ -36,19 +36,22 @@
       position: relative;
     }
 
-    /* En-tête qui revient lorsqu'on remonte la page */
+    /* En-tête fixe qui disparaît en descendant et revient en remontant */
     .smart-header {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 50%;
+      transform: translate(-50%, 0);
       width: 100%;
+      max-width: 600px;
       z-index: 1000;
-      transform: translateY(0);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.24s ease-out;
       will-change: transform;
+      pointer-events: auto;
     }
 
     .smart-header.is-hidden {
-      transform: translateY(-105%);
+      transform: translate(-50%, -100%);
     }
 
     .smart-header img {
@@ -58,7 +61,7 @@
       user-select: none;
     }
 
-    /* Image principale pleine largeur sur mobile */
+    /* Image principale pleine largeur sur téléphone */
     .pronote-img {
       display: block;
       width: 100%;
@@ -191,24 +194,33 @@
   </div>
 
   <script>
-    // Gestion de l'en-tête qui disparaît en descendant et revient en remontant
     const smartHeader = document.getElementById('smartHeader');
     let lastScrollY = window.scrollY || window.pageYOffset || 0;
+    let ticking = false;
 
-    window.addEventListener('scroll', () => {
-      const currentScrollY = window.scrollY || window.pageYOffset || 0;
+    function updateHeader() {
+      const currentScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+      const delta = currentScrollY - lastScrollY;
 
-      if (currentScrollY <= 10) {
+      if (currentScrollY <= 20) {
         smartHeader.classList.remove('is-hidden');
-      } else if (currentScrollY > lastScrollY + 4) {
-        // On descend
+      } else if (delta > 6) {
+        // Défilement vers le bas : masque l'en-tête
         smartHeader.classList.add('is-hidden');
-      } else if (currentScrollY < lastScrollY - 4) {
-        // On remonte
+      } else if (delta < -6) {
+        // Défilement vers le haut : fait revenir l'en-tête
         smartHeader.classList.remove('is-hidden');
       }
 
-      lastScrollY = Math.max(0, currentScrollY);
+      lastScrollY = currentScrollY;
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateHeader);
+        ticking = true;
+      }
     }, { passive: true });
 
     // Effet de chargement au clic / toucher sur l'image
