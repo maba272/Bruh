@@ -49,7 +49,6 @@
       transition: transform 0.24s ease-out;
       will-change: transform;
       pointer-events: auto;
-      cursor: pointer;
     }
 
     .smart-header.is-hidden {
@@ -63,6 +62,18 @@
       user-select: none;
     }
 
+    /* Zone dédiée uniquement à la tête / partie gauche de l'en-tête */
+    .avatar-trigger {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 22%;
+      height: 100%;
+      cursor: pointer;
+      z-index: 2;
+      background: transparent;
+    }
+
     /* Image principale décalée exactement de la hauteur de l'en-tête */
     .pronote-img {
       display: block;
@@ -72,7 +83,7 @@
       user-select: none;
     }
 
-    /* Menu minimaliste au double-clic sur l'en-tête */
+    /* Menu minimaliste au double-clic sur la tête (partie gauche) */
     .page-menu-backdrop {
       position: fixed;
       inset: 0;
@@ -228,7 +239,8 @@
 </head>
 <body>
   <main id="mainContainer" class="container">
-    <header id="smartHeader" class="smart-header" title="Double-cliquez pour changer de page">
+    <header id="smartHeader" class="smart-header">
+      <div id="avatarTrigger" class="avatar-trigger" title="Double-cliquez sur la photo pour changer de page"></div>
       <img id="headerImg" src="header.jpg" alt="En-tête Pronote">
     </header>
 
@@ -280,6 +292,7 @@
 
     const mainContainer = document.getElementById('mainContainer');
     const smartHeader = document.getElementById('smartHeader');
+    const avatarTrigger = document.getElementById('avatarTrigger');
     const headerImg = document.getElementById('headerImg');
     const targetImage = document.getElementById('targetImage');
     const loaderLogoImg = document.getElementById('loaderLogoImg');
@@ -382,9 +395,14 @@
       }, 250);
     }
 
-    smartHeader.addEventListener('dblclick', openPageMenu);
+    // Déclenchement uniquement sur la partie gauche (photo / tête) de l'en-tête
+    avatarTrigger.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      openPageMenu();
+    });
 
-    smartHeader.addEventListener('touchend', (e) => {
+    avatarTrigger.addEventListener('touchend', (e) => {
+      e.stopPropagation();
       const now = Date.now();
       if (now - lastTapTime < 320) {
         e.preventDefault();
