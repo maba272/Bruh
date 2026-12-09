@@ -13,6 +13,8 @@
       --pronote-gold: #F5A623;
       --pronote-bg: #F4F7F6;
       --pronote-text: #1E292B;
+      --pronote-error: #C62828;
+      --pronote-error-bg: #FDECEA;
     }
 
     * {
@@ -49,6 +51,7 @@
       transition: transform 0.24s ease-out;
       will-change: transform;
       pointer-events: auto;
+      cursor: pointer;
     }
 
     .smart-header.is-hidden {
@@ -72,6 +75,35 @@
       cursor: pointer;
       z-index: 2;
       background: transparent;
+    }
+
+    /* Message d'erreur sur la zone de l'en-tête non concernée */
+    .header-error-toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, -140%);
+      width: calc(100% - 32px);
+      max-width: 560px;
+      background: var(--pronote-error-bg);
+      color: var(--pronote-error);
+      border: 1px solid rgba(198, 40, 40, 0.3);
+      border-left: 4px solid var(--pronote-error);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      opacity: 0;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+      z-index: 9500;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .header-error-toast.visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
     }
 
     /* Image principale décalée exactement de la hauteur de l'en-tête */
@@ -238,6 +270,10 @@
   </style>
 </head>
 <body>
+  <div id="headerErrorToast" class="header-error-toast" role="alert" aria-live="polite">
+    Impossible d'effectuer cette action sur cette zone de l'en-tête.
+  </div>
+
   <main id="mainContainer" class="container">
     <header id="smartHeader" class="smart-header">
       <div id="avatarTrigger" class="avatar-trigger"></div>
@@ -300,6 +336,7 @@
     const menuBackdrop = document.getElementById('pageMenuBackdrop');
     const pageButtons = document.querySelectorAll('.page-btn');
     const overlay = document.getElementById('loaderOverlay');
+    const errorToast = document.getElementById('headerErrorToast');
 
     function withCacheBust(url) {
       const cleanUrl = url.split('?')[0];
@@ -354,7 +391,16 @@
     }, { passive: true });
 
     let hideTimeout;
+    let errorTimeout;
     let lastTapTime = 0;
+
+    function showHeaderError() {
+      clearTimeout(errorTimeout);
+      errorToast.classList.add('visible');
+      errorTimeout = setTimeout(() => {
+        errorToast.classList.remove('visible');
+      }, 2000);
+    }
 
     function triggerPronoteLoading() {
       clearTimeout(hideTimeout);
@@ -395,7 +441,14 @@
       }, 250);
     }
 
-    // Déclenchement uniquement sur la partie gauche (photo / tête) de l'en-tête
+    // Zone non concernée de l'en-tête : affiche le message d'erreur
+    smartHeader.addEventListener('click', (e) => {
+      if (!avatarTrigger.contains(e.target)) {
+        showHeaderError();
+      }
+    });
+
+    // Zone tête / photo à gauche : ouverture du menu au double-clic / double-tap
     avatarTrigger.addEventListener('dblclick', (e) => {
       e.stopPropagation();
       openPageMenu();
