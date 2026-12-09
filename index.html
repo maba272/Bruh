@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#008B6B">
+  <meta id="themeColorMeta" name="theme-color" content="#F4F7F6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Pronote">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
@@ -16,8 +17,24 @@
       --pronote-green-dark: #006B52;
       --pronote-mint: #E6F4F0;
       --pronote-gold: #F5A623;
-      --pronote-bg: #F4F7F6;
-      --pronote-text: #1E292B;
+      --sys-bg: #F4F7F6;
+      --sys-surface: #FFFFFF;
+      --sys-border: #D3E6E0;
+      --sys-text: #1E292B;
+      --sys-overlay: rgba(244, 247, 246, 0.85);
+      --sys-backdrop: rgba(30, 41, 43, 0.45);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --pronote-mint: #16332C;
+        --sys-bg: #121212;
+        --sys-surface: #1E1E1E;
+        --sys-border: #2C3532;
+        --sys-text: #EAEFEF;
+        --sys-overlay: rgba(18, 18, 18, 0.86);
+        --sys-backdrop: rgba(0, 0, 0, 0.65);
+      }
     }
 
     * {
@@ -30,9 +47,11 @@
     html, body {
       width: 100%;
       min-height: 100%;
-      background-color: var(--pronote-bg);
+      background-color: var(--sys-bg);
+      color: var(--sys-text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
@@ -40,6 +59,7 @@
       max-width: 600px;
       margin: 0 auto;
       position: relative;
+      background-color: var(--sys-bg);
     }
 
     /* En-tête fixe qui disparaît en descendant et revient en remontant */
@@ -82,7 +102,7 @@
     .profile-menu-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(30, 41, 43, 0.45);
+      background: var(--sys-backdrop);
       backdrop-filter: blur(3px);
       display: flex;
       justify-content: center;
@@ -100,12 +120,12 @@
     }
 
     .profile-menu-card {
-      background: #FFFFFF;
+      background: var(--sys-surface);
       width: 100%;
       max-width: 300px;
       border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
       border-top: 4px solid var(--pronote-green);
       display: flex;
       flex-direction: column;
@@ -115,7 +135,7 @@
     .profile-menu-title {
       font-size: 0.9rem;
       font-weight: 600;
-      color: var(--pronote-text);
+      color: var(--sys-text);
       text-align: center;
       margin-bottom: 4px;
     }
@@ -123,10 +143,10 @@
     .profile-btn {
       width: 100%;
       padding: 12px 16px;
-      border: 1px solid #D3E6E0;
+      border: 1px solid var(--sys-border);
       border-radius: 10px;
-      background: var(--pronote-bg);
-      color: var(--pronote-text);
+      background: var(--sys-bg);
+      color: var(--sys-text);
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
@@ -149,7 +169,7 @@
     .pronote-loader-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(244, 247, 246, 0.82);
+      background: var(--sys-overlay);
       backdrop-filter: blur(4px);
       display: flex;
       flex-direction: column;
@@ -168,12 +188,12 @@
     }
 
     .pronote-card {
-      background: #FFFFFF;
-      border: 1px solid #D3E6E0;
+      background: var(--sys-surface);
+      border: 1px solid var(--sys-border);
       border-top: 4px solid var(--pronote-green);
       border-radius: 14px;
       padding: 24px 32px;
-      box-shadow: 0 10px 28px rgba(0, 107, 82, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -210,7 +230,7 @@
     .pronote-label {
       font-size: 0.95rem;
       font-weight: 600;
-      color: var(--pronote-text);
+      color: var(--sys-text);
       letter-spacing: 0.2px;
     }
 
@@ -280,14 +300,14 @@
   </div>
 
   <script>
-    // Configuration des 4 pages (Maël A est la page par défaut à l'ouverture)
+    // Configuration des 4 pages (Maël A par défaut ; Maël B reprend header.jpg)
     const PAGES_CONFIG = {
       'mael-a': {
         header: 'header.jpg',
         image: 'image.png'
       },
       'mael-b': {
-        header: 'header-mael-b.jpg',
+        header: 'header.jpg',
         image: 'image-mael-b.png'
       },
       'jielun-a': {
@@ -299,6 +319,23 @@
         image: 'image-jielun-b.png'
       }
     };
+
+    // Synchronise dynamiquement theme-color avec le thème système (clair / sombre)
+    const themeColorMeta = document.getElementById('themeColorMeta');
+    const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function syncSystemThemeColor() {
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', darkModeQuery.matches ? '#121212' : '#F4F7F6');
+      }
+    }
+
+    syncSystemThemeColor();
+    if (darkModeQuery.addEventListener) {
+      darkModeQuery.addEventListener('change', syncSystemThemeColor);
+    } else if (darkModeQuery.addListener) {
+      darkModeQuery.addListener(syncSystemThemeColor);
+    }
 
     const mainContainer = document.getElementById('mainContainer');
     const smartHeader = document.getElementById('smartHeader');
