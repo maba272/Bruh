@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Indique à l'OS / navigateur d'utiliser son mode clair ou sombre autour de la page -->
   <meta name="color-scheme" content="light dark">
   <title>Pronote</title>
+  <link rel="icon" type="image/png" href="logo.png">
   <style>
     :root {
       color-scheme: light dark;
@@ -14,12 +16,14 @@
       --pronote-gold: #F5A623;
       --pronote-text: #1E292B;
       --card-bg: #FFFFFF;
+      --outer-bg: #F4F7F6;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
         --pronote-text: #F1F5F4;
         --card-bg: #1E1E1E;
+        --outer-bg: #121212;
       }
     }
 
@@ -33,8 +37,9 @@
     html, body {
       width: 100%;
       min-height: 100%;
-      background-color: Canvas;
-      color: CanvasText;
+      background-color: var(--outer-bg);
+      color: var(--pronote-text);
+      color-scheme: light dark;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overflow-x: hidden;
     }
@@ -203,163 +208,4 @@
     }
 
     .pronote-bar {
-      width: 150px;
-      height: 4px;
-      background: var(--pronote-mint);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .pronote-bar-fill {
-      width: 45%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--pronote-green), var(--pronote-gold));
-      border-radius: 999px;
-      animation: pronote-slide 1s ease-in-out infinite;
-    }
-
-    @keyframes pronote-spin {
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes pronote-slide {
-      0% { transform: translateX(-110%); }
-      100% { transform: translateX(320%); }
-    }
-  </style>
-</head>
-<body>
-  <main id="mainContainer" class="container">
-    <header id="pageHeader" class="page-header" title="Double-cliquez pour changer de page">
-      <img id="headerImg" src="header.jpg" alt="En-tête Pronote">
-    </header>
-
-    <img id="targetImage" class="pronote-img" src="image.png" alt="Aperçu Pronote">
-  </main>
-
-  <div id="pageMenuBackdrop" class="page-menu-backdrop" aria-hidden="true">
-    <div class="page-menu" role="dialog" aria-label="Choisir une page Pronote">
-      <div class="page-menu-title">Choisir une page</div>
-      <button type="button" class="page-btn active" data-page="mael-a">Maël A</button>
-      <button type="button" class="page-btn" data-page="mael-b">Maël B</button>
-      <button type="button" class="page-btn" data-page="jielun-a">Jielun A</button>
-      <button type="button" class="page-btn" data-page="jielun-b">Jielun B</button>
-    </div>
-  </div>
-
-  <div id="loaderOverlay" class="pronote-loader-overlay" aria-hidden="true">
-    <div class="pronote-card">
-      <div class="pronote-logo-wrap">
-        <div class="pronote-spinner"></div>
-        <img
-          src="logo.png"
-          alt="Logo Pronote"
-          class="pronote-logo-img"
-          onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='block';"
-        >
-        <svg id="fallbackLogo" class="pronote-logo-svg" style="display:none;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="64" height="64" rx="14" fill="#008B6B"/>
-          <path d="M20 46V18H34.5C40.5 18 44.5 21.6 44.5 27.2C44.5 32.8 40.5 36.4 34.5 36.4H26.8V46H20ZM26.8 30.8H33.8C36.6 30.8 38.2 29.4 38.2 27.2C38.2 25 36.6 23.6 33.8 23.6H26.8V30.8Z" fill="white"/>
-          <circle cx="44" cy="43" r="5" fill="#F5A623"/>
-        </svg>
-      </div>
-      <div class="pronote-label">Chargement en cours...</div>
-      <div class="pronote-bar">
-        <div class="pronote-bar-fill"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const PAGES_CONFIG = {
-      'mael-a': {
-        header: 'header.jpg',
-        image: 'image.png'
-      },
-      'mael-b': {
-        header: 'header.jpg',
-        image: 'image-mael-b.png'
-      },
-      'jielun-a': {
-        header: 'header-jielun.jpg',
-        image: 'image-jielun-a.png'
-      },
-      'jielun-b': {
-        header: 'header-jielun.jpg',
-        image: 'image-jielun-b.png'
-      }
-    };
-
-    const headerEl = document.getElementById('pageHeader');
-    const headerImg = document.getElementById('headerImg');
-    const targetImage = document.getElementById('targetImage');
-    const menuBackdrop = document.getElementById('pageMenuBackdrop');
-    const pageButtons = document.querySelectorAll('.page-btn');
-    const overlay = document.getElementById('loaderOverlay');
-
-    let hideTimeout;
-    let lastTapTime = 0;
-
-    function triggerPronoteLoading() {
-      clearTimeout(hideTimeout);
-      overlay.classList.add('active');
-      overlay.setAttribute('aria-hidden', 'false');
-
-      hideTimeout = setTimeout(() => {
-        overlay.classList.remove('active');
-        overlay.setAttribute('aria-hidden', 'true');
-      }, 1400);
-    }
-
-    function openPageMenu() {
-      menuBackdrop.classList.add('open');
-      menuBackdrop.setAttribute('aria-hidden', 'false');
-    }
-
-    function closePageMenu() {
-      menuBackdrop.classList.remove('open');
-      menuBackdrop.setAttribute('aria-hidden', 'true');
-    }
-
-    function switchPage(pageKey) {
-      const config = PAGES_CONFIG[pageKey];
-      if (!config) return;
-
-      closePageMenu();
-      triggerPronoteLoading();
-
-      setTimeout(() => {
-        headerImg.src = config.header;
-        targetImage.src = config.image;
-
-        pageButtons.forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.page === pageKey);
-        });
-      }, 250);
-    }
-
-    headerEl.addEventListener('dblclick', openPageMenu);
-
-    headerEl.addEventListener('touchend', (e) => {
-      const now = Date.now();
-      if (now - lastTapTime < 320) {
-        e.preventDefault();
-        openPageMenu();
-      }
-      lastTapTime = now;
-    }, { passive: false });
-
-    menuBackdrop.addEventListener('click', (e) => {
-      if (e.target === menuBackdrop) {
-        closePageMenu();
-      }
-    });
-
-    pageButtons.forEach((btn) => {
-      btn.addEventListener('click', () => switchPage(btn.dataset.page));
-    });
-
-    targetImage.addEventListener('click', triggerPronoteLoading);
-  </script>
-</body>
-</html>
+      width: 150
