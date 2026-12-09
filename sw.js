@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pronote-live-v1';
+const CACHE_NAME = 'pronote-live-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
