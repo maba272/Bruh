@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta id="themeColorMeta" name="theme-color" content="#F4F7F6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta id="themeColorMeta" name="theme-color" content="#F4F7F6">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Pronote">
@@ -88,12 +87,12 @@
       user-select: none;
     }
 
-    /* Image principale baissée de 5 pixels */
+    /* Image principale collée directement sous l'en-tête */
     .pronote-img {
       display: block;
       width: 100%;
       height: auto;
-      margin-top: 5px;
+      margin-top: 0;
       cursor: pointer;
       user-select: none;
     }
@@ -300,7 +299,6 @@
   </div>
 
   <script>
-    // Configuration des 4 pages (Maël A par défaut ; Maël B reprend header.jpg)
     const PAGES_CONFIG = {
       'mael-a': {
         header: 'header.jpg',
@@ -320,7 +318,6 @@
       }
     };
 
-    // Synchronise dynamiquement theme-color avec le thème système (clair / sombre)
     const themeColorMeta = document.getElementById('themeColorMeta');
     const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -348,7 +345,6 @@
     let currentPage = 'mael-a';
     let hideTimeout;
 
-    // Ajuste automatiquement l'espace en haut selon la hauteur de l'en-tête
     function syncHeaderSpacing() {
       const headerHeight = smartHeader.offsetHeight;
       if (headerHeight > 0) {
@@ -360,7 +356,6 @@
     window.addEventListener('resize', syncHeaderSpacing);
     syncHeaderSpacing();
 
-    // Gestion de l'apparition/disparition de l'en-tête au défilement
     let lastScrollY = window.scrollY || window.pageYOffset || 0;
     let ticking = false;
 
@@ -387,7 +382,6 @@
       }
     }, { passive: true });
 
-    // Effet de chargement style Pronote
     function triggerPronoteLoading(callback) {
       clearTimeout(hideTimeout);
       overlay.classList.add('active');
@@ -402,7 +396,6 @@
 
     targetImage.addEventListener('click', () => triggerPronoteLoading());
 
-    // Ouverture du menu au double-clic (et double-tap mobile fiable) sur l'en-tête
     function openProfileMenu() {
       menuOverlay.classList.add('active');
       menuOverlay.setAttribute('aria-hidden', 'false');
@@ -425,14 +418,12 @@
       lastHeaderTap = now;
     });
 
-    // Fermer le menu si on clique en dehors de la carte
     menuOverlay.addEventListener('click', (e) => {
       if (e.target === menuOverlay) {
         closeProfileMenu();
       }
     });
 
-    // Changement de page au clic sur l'un des 4 boutons
     profileButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const selectedPage = btn.getAttribute('data-page');
@@ -453,7 +444,6 @@
       });
     });
 
-    // Enregistrement du Service Worker (si sw.js est présent)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
