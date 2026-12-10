@@ -4,7 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pronote</title>
-  <link id="faviconLink" rel="icon" type="image/png" href="logo.png">
+
+  <!-- Icône / Favicon & compatibilité Web App -->
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pronote">
+
   <style>
     :root {
       --pronote-green: #008B6B;
@@ -49,6 +56,7 @@
       transition: transform 0.24s ease-out;
       will-change: transform;
       pointer-events: auto;
+      background-color: var(--pronote-green);
       cursor: pointer;
     }
 
@@ -61,18 +69,18 @@
       width: 100%;
       height: auto;
       user-select: none;
+      -webkit-user-select: none;
     }
 
-    /* Zone dédiée uniquement à la tête / partie gauche de l'en-tête */
+    /* Zone de déclenchement du menu sur la tête à gauche */
     .avatar-trigger {
       position: absolute;
       top: 0;
       left: 0;
       width: 22%;
       height: 100%;
+      z-index: 10;
       cursor: pointer;
-      z-index: 2;
-      background: transparent;
     }
 
     /* Image principale décalée exactement de la hauteur de l'en-tête */
@@ -80,61 +88,10 @@
       display: block;
       width: 100%;
       height: auto;
+      margin-top: 5px;
       cursor: pointer;
       user-select: none;
-    }
-
-    /* Menu minimaliste au double-clic sur la tête (partie gauche) */
-    .page-menu-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      z-index: 9000;
-      padding: 20px;
-    }
-
-    .page-menu-backdrop.open {
-      display: flex;
-    }
-
-    .page-menu {
-      width: 100%;
-      max-width: 290px;
-      background: #FFFFFF;
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .page-menu-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--pronote-text);
-      text-align: center;
-      margin-bottom: 4px;
-    }
-
-    .page-btn {
-      padding: 11px 14px;
-      border: 1px solid #D3E6E0;
-      border-radius: 10px;
-      background: #FFFFFF;
-      color: var(--pronote-text);
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .page-btn.active {
-      background: var(--pronote-green);
-      color: #FFFFFF;
-      border-color: var(--pronote-green);
+      -webkit-user-select: none;
     }
 
     /* Superposition de chargement style Pronote */
@@ -174,13 +131,13 @@
 
     .pronote-spinner-wrap {
       position: relative;
-      width: 60px;
-      height: 60px;
+      width: 58px;
+      height: 58px;
     }
 
     .pronote-spinner {
-      width: 60px;
-      height: 60px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       border: 4px solid var(--pronote-mint);
       border-top-color: var(--pronote-green);
@@ -194,10 +151,9 @@
       left: 50%;
       width: 34px;
       height: 34px;
-      object-fit: contain;
-      border-radius: 8px;
+      border-radius: 50%;
+      object-fit: cover;
       transform: translate(-50%, -50%);
-      animation: pronote-pulse 1.1s ease-in-out infinite;
     }
 
     .pronote-label {
@@ -223,13 +179,77 @@
       animation: pronote-slide 1s ease-in-out infinite;
     }
 
-    @keyframes pronote-spin {
-      to { transform: rotate(360deg); }
+    /* Menu minimaliste de sélection de page */
+    .page-menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 25, 0.45);
+      backdrop-filter: blur(3px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+      z-index: 10000;
     }
 
-    @keyframes pronote-pulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.85; }
-      50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+    .page-menu-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .page-menu-card {
+      width: 100%;
+      max-width: 310px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border-top: 4px solid var(--pronote-green);
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .page-menu-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #5C6F73;
+      text-align: center;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .page-menu-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #D3E6E0;
+      border-radius: 10px;
+      background: #F9FCFB;
+      color: var(--pronote-text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .page-menu-btn:hover,
+    .page-menu-btn:active {
+      background: var(--pronote-mint);
+      border-color: var(--pronote-green);
+    }
+
+    .page-menu-btn.is-active {
+      background: var(--pronote-green);
+      border-color: var(--pronote-green);
+      color: #FFFFFF;
+    }
+
+    @keyframes pronote-spin {
+      to { transform: rotate(360deg); }
     }
 
     @keyframes pronote-slide {
@@ -241,28 +261,19 @@
 <body>
   <main id="mainContainer" class="container">
     <header id="smartHeader" class="smart-header">
-      <div id="avatarTrigger" class="avatar-trigger"></div>
+      <div id="avatarTrigger" class="avatar-trigger" title="Double-cliquer pour changer de page"></div>
       <img id="headerImg" src="header.jpg" alt="En-tête Pronote">
     </header>
 
     <img id="targetImage" class="pronote-img" src="image.png" alt="Aperçu Pronote">
   </main>
 
-  <div id="pageMenuBackdrop" class="page-menu-backdrop" aria-hidden="true">
-    <div class="page-menu" role="dialog" aria-label="Choisir une page Pronote">
-      <div class="page-menu-title">Choisir une page</div>
-      <button type="button" class="page-btn active" data-page="mael-a">Maël A</button>
-      <button type="button" class="page-btn" data-page="mael-b">Maël B</button>
-      <button type="button" class="page-btn" data-page="jielun-a">Jielun A</button>
-      <button type="button" class="page-btn" data-page="jielun-b">Jielun B</button>
-    </div>
-  </div>
-
+  <!-- Écran de chargement Pronote -->
   <div id="loaderOverlay" class="pronote-loader-overlay" aria-hidden="true">
     <div class="pronote-card">
       <div class="pronote-spinner-wrap">
         <div class="pronote-spinner"></div>
-        <img id="loaderLogoImg" src="logo.png" alt="Logo Pronote" class="pronote-logo">
+        <img id="loaderLogo" class="pronote-logo" src="logo.png" alt="Logo Pronote">
       </div>
       <div class="pronote-label">Chargement en cours...</div>
       <div class="pronote-bar">
@@ -271,7 +282,21 @@
     </div>
   </div>
 
+  <!-- Menu minimaliste de navigation entre les pages -->
+  <div id="pageMenuOverlay" class="page-menu-overlay" aria-hidden="true">
+    <div class="page-menu-card" role="dialog" aria-label="Changer de page">
+      <div class="page-menu-title">Choisir un espace</div>
+      <button type="button" class="page-menu-btn is-active" data-page="mael-a">Maël A</button>
+      <button type="button" class="page-menu-btn" data-page="mael-b">Maël B</button>
+      <button type="button" class="page-menu-btn" data-page="jielun-a">Jielun A</button>
+      <button type="button" class="page-menu-btn" data-page="jielun-b">Jielun B</button>
+      <button type="button" class="page-menu-btn" data-page="jielun-vendredi-a">Jielun Vendredi A</button>
+      <button type="button" class="page-menu-btn" data-page="jielun-vendredi-b">Jielun Vendredi B</button>
+    </div>
+  </div>
+
   <script>
+    // Configuration des pages disponibles
     const PAGES_CONFIG = {
       'mael-a': {
         header: 'header.jpg',
@@ -288,35 +313,37 @@
       'jielun-b': {
         header: 'header-jielun-b.jpg',
         image: 'image-jielun-b.png'
+      },
+      'jielun-vendredi-a': {
+        header: 'headear jielun.png',
+        image: 'image2.png'
+      },
+      'jielun-vendredi-b': {
+        header: 'headear jielun.png',
+        image: 'image-jielun-vendredi-b.png'
       }
     };
 
     const mainContainer = document.getElementById('mainContainer');
     const smartHeader = document.getElementById('smartHeader');
-    const avatarTrigger = document.getElementById('avatarTrigger');
     const headerImg = document.getElementById('headerImg');
     const targetImage = document.getElementById('targetImage');
-    const loaderLogoImg = document.getElementById('loaderLogoImg');
-    const faviconLink = document.getElementById('faviconLink');
-    const menuBackdrop = document.getElementById('pageMenuBackdrop');
-    const pageButtons = document.querySelectorAll('.page-btn');
+    const loaderLogo = document.getElementById('loaderLogo');
+    const avatarTrigger = document.getElementById('avatarTrigger');
     const overlay = document.getElementById('loaderOverlay');
+    const pageMenuOverlay = document.getElementById('pageMenuOverlay');
+    const menuButtons = document.querySelectorAll('.page-menu-btn');
 
-    function withCacheBust(url) {
-      const cleanUrl = url.split('?')[0];
-      return `${cleanUrl}?t=${Date.now()}`;
+    let currentPageKey = 'mael-a';
+    let hideTimeout;
+
+    // Fonction anti-cache pour forcer le rechargement des images à jour
+    function withNoCache(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      return encodeURI(url) + sep + 't=' + Date.now();
     }
 
-    // Force le rechargement sans utiliser le cache à l'ouverture
-    headerImg.src = withCacheBust(headerImg.getAttribute('src'));
-    targetImage.src = withCacheBust(targetImage.getAttribute('src'));
-    loaderLogoImg.src = withCacheBust(loaderLogoImg.getAttribute('src'));
-    faviconLink.href = withCacheBust(faviconLink.getAttribute('href'));
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
+    // Ajuste automatiquement l'espace en haut selon la hauteur de l'en-tête
     function syncHeaderSpacing() {
       const headerHeight = smartHeader.offsetHeight;
       if (headerHeight > 0) {
@@ -326,8 +353,18 @@
 
     headerImg.addEventListener('load', syncHeaderSpacing);
     window.addEventListener('resize', syncHeaderSpacing);
-    syncHeaderSpacing();
 
+    // Chargement initial sans cache sur la page par défaut (Maël A)
+    function initDefaultPage() {
+      const def = PAGES_CONFIG['mael-a'];
+      headerImg.src = withNoCache(def.header);
+      targetImage.src = withNoCache(def.image);
+      loaderLogo.src = withNoCache('logo.png');
+      syncHeaderSpacing();
+    }
+    initDefaultPage();
+
+    // Gestion du masquage/affichage de l'en-tête au défilement
     let lastScrollY = window.scrollY || window.pageYOffset || 0;
     let ticking = false;
 
@@ -354,82 +391,92 @@
       }
     }, { passive: true });
 
-    let hideTimeout;
-    let lastTapTime = 0;
-
-    function triggerPronoteLoading() {
+    // Effet de chargement style Pronote
+    function triggerPronoteLoading(duration = 1400) {
       clearTimeout(hideTimeout);
-      loaderLogoImg.src = withCacheBust('logo.png');
       overlay.classList.add('active');
       overlay.setAttribute('aria-hidden', 'false');
 
       hideTimeout = setTimeout(() => {
         overlay.classList.remove('active');
         overlay.setAttribute('aria-hidden', 'true');
-      }, 1400);
+      }, duration);
     }
 
+    // Clic sur l'image principale -> chargement Pronote
+    targetImage.addEventListener('click', () => triggerPronoteLoading(1400));
+
+    // Clic sur la zone de l'en-tête en dehors de la tête à gauche -> même chargement Pronote
+    smartHeader.addEventListener('click', (e) => {
+      if (e.target === avatarTrigger || avatarTrigger.contains(e.target)) {
+        return;
+      }
+      triggerPronoteLoading(1400);
+    });
+
+    // Ouverture / fermeture du menu minimaliste
     function openPageMenu() {
-      menuBackdrop.classList.add('open');
-      menuBackdrop.setAttribute('aria-hidden', 'false');
+      pageMenuOverlay.classList.add('active');
+      pageMenuOverlay.setAttribute('aria-hidden', 'false');
     }
 
     function closePageMenu() {
-      menuBackdrop.classList.remove('open');
-      menuBackdrop.setAttribute('aria-hidden', 'true');
+      pageMenuOverlay.classList.remove('active');
+      pageMenuOverlay.setAttribute('aria-hidden', 'true');
     }
 
-    function switchPage(pageKey) {
-      const config = PAGES_CONFIG[pageKey];
-      if (!config) return;
-
-      closePageMenu();
-      triggerPronoteLoading();
-
-      setTimeout(() => {
-        headerImg.src = withCacheBust(config.header);
-        targetImage.src = withCacheBust(config.image);
-
-        pageButtons.forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.page === pageKey);
-        });
-      }, 250);
-    }
-
-    // Zone non concernée de l'en-tête : déclenche le même écran style Pronote que la page en dessous
-    smartHeader.addEventListener('click', (e) => {
-      if (!avatarTrigger.contains(e.target)) {
-        triggerPronoteLoading();
-      }
-    });
-
-    // Zone tête / photo à gauche : ouverture du menu au double-clic / double-tap
+    // Double-clic (desktop) et double-tap (mobile) sur la tête à gauche
     avatarTrigger.addEventListener('dblclick', (e) => {
       e.stopPropagation();
       openPageMenu();
     });
 
+    let lastTapTime = 0;
     avatarTrigger.addEventListener('touchend', (e) => {
-      e.stopPropagation();
       const now = Date.now();
-      if (now - lastTapTime < 320) {
+      if (now - lastTapTime < 350 && now - lastTapTime > 0) {
         e.preventDefault();
+        e.stopPropagation();
         openPageMenu();
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now;
       }
-      lastTapTime = now;
-    }, { passive: false });
+    });
 
-    menuBackdrop.addEventListener('click', (e) => {
-      if (e.target === menuBackdrop) {
+    // Fermer le menu si on clique à l'extérieur de la boîte
+    pageMenuOverlay.addEventListener('click', (e) => {
+      if (e.target === pageMenuOverlay) {
         closePageMenu();
       }
     });
 
-    pageButtons.forEach((btn) => {
-      btn.addEventListener('click', () => switchPage(btn.dataset.page));
-    });
+    // Changement de page depuis le menu
+    function switchPage(pageKey) {
+      const config = PAGES_CONFIG[pageKey];
+      if (!config) return;
 
-    targetImage.addEventListener('click', triggerPronoteLoading);
+      closePageMenu();
+      triggerPronoteLoading(800);
+
+      currentPageKey = pageKey;
+      headerImg.src = withNoCache(config.header);
+      targetImage.src = withNoCache(config.image);
+      syncHeaderSpacing();
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      smartHeader.classList.remove('is-hidden');
+
+      menuButtons.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.page === pageKey);
+      });
+    }
+
+    menuButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchPage(btn.dataset.page);
+      });
+    });
   </script>
 </body>
 </html>
