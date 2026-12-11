@@ -1,7 +1,8 @@
-const CACHE_NAME = 'pronote-pwa-v4';
+const CACHE_NAME = 'pronote-pwa-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './manifest.json',
   './logo.png',
   './header.jpg',
   './header%20jielun.png',
