@@ -240,6 +240,7 @@
 <body>
   <main id="mainContainer" class="container">
     <header id="pageHeader" class="page-header">
+      <div id="avatarTrigger" class="avatar-trigger" title="Double-cliquez pour changer de page"></div>
       <img id="headerImg" src="header.jpg" alt="En-tête Pronote">
     </header>
 
@@ -247,8 +248,8 @@
   </main>
 
   <div id="pageMenuBackdrop" class="page-menu-backdrop" aria-hidden="true">
-    <div class="page-menu" role="dialog"
-      <div class="page-menu-title">Choisir un profil</div>
+    <div class="page-menu" role="dialog" aria-label="Choisir une page Pronote">
+      <div class="page-menu-title">Choisir une page</div>
       <button type="button" class="page-btn active" data-page="mael-a">Maël A</button>
       <button type="button" class="page-btn" data-page="mael-b">Maël B</button>
       <button type="button" class="page-btn" data-page="jielun-a">Jielun A</button>
