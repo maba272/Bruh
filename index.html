@@ -212,6 +212,8 @@
       height: 36px;
       object-fit: contain;
       border-radius: 8px;
+      transform-origin: center;
+      animation: pronote-bounce-scale 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
     }
 
     .pronote-label {
@@ -223,6 +225,18 @@
 
     @keyframes pronote-spin {
       to { transform: rotate(360deg); }
+    }
+
+    @keyframes pronote-bounce-scale {
+      0%, 100% {
+        transform: scale(0.86);
+      }
+      45% {
+        transform: scale(1.12);
+      }
+      70% {
+        transform: scale(0.95);
+      }
     }
   </style>
 </head>
