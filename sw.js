@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pronote-pwa-v5';
+const CACHE_NAME = 'pronote-pwa-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -9,7 +9,9 @@ const ASSETS_TO_CACHE = [
   './image.png',
   './imageB.png',
   './imageJielunA.png',
-  './imageJielunB.png'
+  './imageJielunB.png',
+  './imageJileunVA.png',
+  './imageJielunVB.png'
 ];
 
 self.addEventListener('install', (event) => {
