@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#008B6B">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Pronote">
+  <title>Pronote</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="manifest" href="manifest.json">
-  <title>Pronote</title>
   <style>
     :root {
       --pronote-green: #008B6B;
@@ -25,22 +25,24 @@
       padding: 0;
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
     html, body {
       width: 100%;
       min-height: 100%;
-      background-color: Canvas;
-      color: CanvasText;
+      background-color: #FFFFFF;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overflow-x: hidden;
     }
 
     img {
-      -webkit-user-select: none;
-      user-select: none;
       -webkit-user-drag: none;
       -webkit-touch-callout: none;
+      user-select: none;
+      pointer-events: none;
     }
 
     .container {
@@ -50,6 +52,7 @@
       position: relative;
     }
 
+    /* En-tête fixe qui se rétracte au défilement vers le bas et revient en remontant */
     .page-header {
       position: fixed;
       top: 0;
@@ -60,7 +63,6 @@
       z-index: 100;
       transition: transform 0.25s ease;
       cursor: pointer;
-      user-select: none;
       background: var(--pronote-green);
     }
 
@@ -74,293 +76,314 @@
       height: auto;
     }
 
+    /* Zone de déclenchement du menu sur la photo en haut à gauche */
     .avatar-trigger {
       position: absolute;
       top: 0;
       left: 0;
       width: 24%;
       height: 100%;
-      z-index: 105;
-      cursor: pointer;
+      z-index: 5;
+      pointer-events: auto;
     }
 
-    .image-wrapper {
-      width: 100%;
-      cursor: pointer;
-      position: relative;
-    }
-
-    .image-wrapper img {
+    /* Image principale positionnée sous l'en-tête */
+    .pronote-img {
       display: block;
       width: 100%;
       height: auto;
-      margin-top: 5px;
+      position: relative;
+      z-index: 1;
+      cursor: pointer;
+      pointer-events: auto;
     }
 
-    .pronote-loader {
+    /* Menu minimaliste au double-clic / double-tap sur la photo */
+    .page-menu-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9000;
+      padding: 20px;
+    }
+
+    .page-menu-backdrop.open {
+      display: flex;
+    }
+
+    .page-menu {
+      width: 100%;
+      max-width: 300px;
+      background: #FFFFFF;
+      color: var(--pronote-text);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
       display: flex;
       flex-direction: column;
-      align-items: center;
+      gap: 9px;
+    }
+
+    .page-menu-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--pronote-green-dark);
+      margin-bottom: 4px;
+    }
+
+    .page-btn {
+      padding: 10px 14px;
+      border: 1px solid rgba(0, 139, 107, 0.3);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--pronote-text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .page-btn.active {
+      background: var(--pronote-green);
+      color: #FFFFFF;
+      border-color: var(--pronote-green);
+    }
+
+    /* Écran de chargement style Pronote */
+    .pronote-loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(244, 247, 246, 0.84);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
       justify-content: center;
-      z-index: 9999;
+      align-items: center;
+      gap: 16px;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.22s ease, visibility 0.22s ease;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      z-index: 9999;
     }
 
-    @media (prefers-color-scheme: dark) {
-      .pronote-loader {
-        background: rgba(18, 18, 18, 0.88);
-      }
-    }
-
-    .pronote-loader.active {
+    .pronote-loader-overlay.active {
       opacity: 1;
       visibility: visible;
     }
 
-    .pronote-spinner-box {
-      position: relative;
-      width: 74px;
-      height: 74px;
+    .pronote-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 139, 107, 0.25);
+      border-top: 4px solid var(--pronote-green);
+      border-radius: 14px;
+      padding: 24px 32px;
+      box-shadow: 0 10px 28px rgba(0, 107, 82, 0.16);
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      gap: 14px;
     }
 
-    .pronote-ring {
+    .pronote-logo-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .pronote-spinner {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 4px solid var(--pronote-mint);
+      border: 3.5px solid var(--pronote-mint);
       border-top-color: var(--pronote-green);
       border-right-color: var(--pronote-gold);
       animation: pronote-spin 0.85s linear infinite;
     }
 
-    .pronote-center-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      object-fit: cover;
-      z-index: 2;
-      animation: pronote-bounce-scale 1.2s ease-in-out infinite;
+    .pronote-logo-img,
+    .pronote-logo-svg {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      border-radius: 8px;
+      transform-origin: center;
+      animation: pronote-bounce-scale 1.25s ease-in-out infinite;
     }
 
-    .pronote-text {
-      margin-top: 14px;
-      font-size: 14px;
+    .pronote-label {
+      font-size: 0.95rem;
       font-weight: 600;
-      letter-spacing: 0.4px;
-      color: var(--pronote-green-dark);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .pronote-text {
-        color: #4FD1A5;
-      }
+      color: var(--pronote-text);
+      letter-spacing: 0.2px;
     }
 
     @keyframes pronote-spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+      to { transform: rotate(360deg); }
     }
 
     @keyframes pronote-bounce-scale {
-      0%, 100% { transform: scale(0.92); }
-      50% { transform: scale(1.06); }
-    }
-
-    .page-menu-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.42);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 10000;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
-    }
-
-    .page-menu-backdrop.open {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .page-menu {
-      width: 100%;
-      max-width: 290px;
-      background: Canvas;
-      color: CanvasText;
-      border: 1px solid rgba(128, 128, 128, 0.25);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
-      transform: translateY(8px) scale(0.98);
-      transition: transform 0.2s ease;
-    }
-
-    .page-menu-backdrop.open .page-menu {
-      transform: translateY(0) scale(1);
-    }
-
-    .page-menu-title {
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0.72;
-      margin-bottom: 10px;
-      text-align: center;
-    }
-
-    .page-menu-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .page-menu-btn {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(128, 128, 128, 0.24);
-      background: transparent;
-      color: CanvasText;
-      font-size: 14px;
-      font-weight: 500;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .page-menu-btn.active {
-      border-color: var(--pronote-green);
-      background: rgba(0, 139, 107, 0.12);
-      color: var(--pronote-green);
-      font-weight: 600;
-    }
-
-    .page-menu-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--pronote-green);
-      opacity: 0;
-    }
-
-    .page-menu-btn.active .page-menu-dot {
-      opacity: 1;
+      0%, 100% {
+        transform: scale(0.93);
+      }
+      50% {
+        transform: scale(1.06);
+      }
     }
   </style>
 </head>
 <body>
-  <header class="page-header" id="pageHeader">
-    <div class="avatar-trigger" id="avatarTrigger"></div>
-    <img id="headerImg" src="header.jpg" alt="En-tête Pronote" draggable="false">
-  </header>
+  <main id="mainContainer" class="container">
+    <header id="pageHeader" class="page-header">
+      <div id="avatarTrigger" class="avatar-trigger"></div>
+      <img id="headerImg" src="header.jpg" alt="En-tête Pronote" draggable="false">
+    </header>
 
-  <div class="container" id="pageContainer">
-    <div class="image-wrapper" id="imageWrapper">
-      <img id="targetImage" src="image.png" alt="Page Pronote" draggable="false">
+    <img id="targetImage" class="pronote-img" src="image.png" alt="Aperçu Pronote" draggable="false">
+  </main>
+
+  <div id="pageMenuBackdrop" class="page-menu-backdrop">
+    <div class="page-menu">
+      <div class="page-menu-title">Choisir une page</div>
+      <button type="button" class="page-btn active" data-page="mael-a">Maël A</button>
+      <button type="button" class="page-btn" data-page="mael-b">Maël B</button>
+      <button type="button" class="page-btn" data-page="jielun-a">Jielun A</button>
+      <button type="button" class="page-btn" data-page="jielun-b">Jielun B</button>
+      <button type="button" class="page-btn" data-page="jielun-vendredi-a">Jielun Vendredi A</button>
+      <button type="button" class="page-btn" data-page="jielun-vendredi-b">Jielun Vendredi B</button>
     </div>
   </div>
 
-  <div class="pronote-loader" id="pronoteLoader">
-    <div class="pronote-spinner-box">
-      <div class="pronote-ring"></div>
-      <img src="logo.png" alt="Logo Pronote" class="pronote-center-logo" draggable="false">
-    </div>
-    <div class="pronote-text">Chargement...</div>
-  </div>
-
-  <div class="page-menu-backdrop" id="pageMenuBackdrop">
-    <div class="page-menu" id="pageMenu">
-      <div class="page-menu-title">Choisir une page Pronote</div>
-      <div class="page-menu-list" id="pageMenuList"></div>
+  <div id="loaderOverlay" class="pronote-loader-overlay">
+    <div class="pronote-card">
+      <div class="pronote-logo-wrap">
+        <div class="pronote-spinner"></div>
+        <img
+          id="loaderLogoImg"
+          src="logo.png"
+          alt="Logo Pronote"
+          class="pronote-logo-img"
+          draggable="false"
+          onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='block';"
+        >
+        <svg id="fallbackLogo" class="pronote-logo-svg" style="display:none;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="14" fill="#008B6B"/>
+          <path d="M20 46V18H34.5C40.5 18 44.5 21.6 44.5 27.2C44.5 32.8 40.5 36.4 34.5 36.4H26.8V46H20ZM26.8 30.8H33.8C36.6 30.8 38.2 29.4 38.2 27.2C38.2 25 36.6 23.6 33.8 23.6H26.8V30.8Z" fill="white"/>
+          <circle cx="44" cy="43" r="5" fill="#F5A623"/>
+        </svg>
+      </div>
+      <div class="pronote-label">Chargement en cours...</div>
     </div>
   </div>
 
   <script>
     const PAGES_CONFIG = {
       'mael-a': {
-        label: 'Maël A',
         header: 'header.jpg',
         image: 'image.png'
       },
       'mael-b': {
-        label: 'Maël B',
         header: 'header.jpg',
         image: 'imageB.png'
       },
       'jielun-a': {
-        label: 'Jielun A',
         header: 'header jielun.png',
         image: 'imageJielunA.png'
       },
       'jielun-b': {
-        label: 'Jielun B',
         header: 'header jielun.png',
         image: 'imageJielunB.png'
       },
       'jielun-vendredi-a': {
-        label: 'Jielun Vendredi A',
         header: 'header jielun.png',
         image: 'imageJileunVA.png'
       },
       'jielun-vendredi-b': {
-        label: 'Jielun Vendredi B',
         header: 'header jielun.png',
         image: 'imageJielunVB.png'
       }
     };
 
-    let currentPageKey = 'mael-a';
-    const pageHeader = document.getElementById('pageHeader');
-    const headerImg = document.getElementById('headerImg');
+    const headerEl = document.getElementById('pageHeader');
     const avatarTrigger = document.getElementById('avatarTrigger');
-    const pageContainer = document.getElementById('pageContainer');
-    const imageWrapper = document.getElementById('imageWrapper');
+    const headerImg = document.getElementById('headerImg');
     const targetImage = document.getElementById('targetImage');
-    const loader = document.getElementById('pronoteLoader');
-    const centerLogo = document.querySelector('.pronote-center-logo');
+    const loaderLogoImg = document.getElementById('loaderLogoImg');
     const menuBackdrop = document.getElementById('pageMenuBackdrop');
-    const menuList = document.getElementById('pageMenuList');
+    const pageButtons = document.querySelectorAll('.page-btn');
+    const overlay = document.getElementById('loaderOverlay');
 
+    let hideTimeout;
+    let lastTapTime = 0;
     let lastScrollY = window.scrollY;
-    let loaderTimeout = null;
-    let lastAvatarTap = 0;
 
+    // Empêche le clic droit et l'appui long d'enregistrement/téléchargement sur les images
     document.addEventListener('contextmenu', (e) => {
-      if (e.target.tagName === 'IMG') {
-        e.preventDefault();
-      }
+      e.preventDefault();
     });
 
     document.addEventListener('dragstart', (e) => {
-      if (e.target.tagName === 'IMG') {
-        e.preventDefault();
-      }
+      e.preventDefault();
     });
 
-    function noCacheUrl(path) {
-      const encoded = encodeURI(path);
-      const sep = encoded.includes('?') ? '&' : '?';
-      return `${encoded}${sep}t=${Date.now()}`;
+    function withNoCache(fileName) {
+      return `${encodeURI(fileName)}?t=${Date.now()}`;
     }
 
     function syncHeaderSpacing() {
-      const headerHeight = pageHeader.offsetHeight;
+      const headerHeight = headerEl.offsetHeight;
       if (headerHeight > 0) {
-        pageContainer.style.paddingTop = `${headerHeight}px`;
+        targetImage.style.marginTop = `${Math.max(0, headerHeight - 7)}px`;
+      }
+    }
+
+    function triggerPronoteLoading() {
+      clearTimeout(hideTimeout);
+      overlay.classList.add('active');
+
+      hideTimeout = setTimeout(() => {
+        overlay.classList.remove('active');
+      }, 1400);
+    }
+
+    function openPageMenu() {
+      menuBackdrop.classList.add('open');
+    }
+
+    function closePageMenu() {
+      menuBackdrop.classList.remove('open');
+    }
+
+    function switchPage(pageKey, showLoader = true) {
+      const config = PAGES_CONFIG[pageKey];
+      if (!config) return;
+
+      closePageMenu();
+      if (showLoader) {
+        triggerPronoteLoading();
+      }
+
+      const applyImages = () => {
+        headerImg.src = withNoCache(config.header);
+        targetImage.src = withNoCache(config.image);
+        headerEl.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+
+        pageButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.page === pageKey);
+        });
+      };
+
+      if (showLoader) {
+        setTimeout(applyImages, 250);
+      } else {
+        applyImages();
       }
     }
 
@@ -369,121 +392,57 @@
 
     window.addEventListener('scroll', () => {
       const currentScrollY = window.scrollY;
-      const headerHeight = pageHeader.offsetHeight || 70;
-
-      if (currentScrollY <= 10) {
-        pageHeader.classList.remove('hidden');
-      } else if (currentScrollY > lastScrollY && currentScrollY > headerHeight) {
-        pageHeader.classList.add('hidden');
-      } else if (currentScrollY < lastScrollY) {
-        pageHeader.classList.remove('hidden');
+      if (currentScrollY > lastScrollY && currentScrollY > 40) {
+        headerEl.classList.add('hidden');
+      } else {
+        headerEl.classList.remove('hidden');
       }
-
       lastScrollY = currentScrollY;
     }, { passive: true });
 
-    function triggerPronoteLoading(refreshAssets = false) {
-      if (refreshAssets) {
-        const page = PAGES_CONFIG[currentPageKey] || PAGES_CONFIG['mael-a'];
-        headerImg.src = noCacheUrl(page.header);
-        targetImage.src = noCacheUrl(page.image);
-      }
-      if (centerLogo) {
-        centerLogo.src = noCacheUrl('logo.png');
-      }
-
-      loader.classList.add('active');
-      clearTimeout(loaderTimeout);
-      loaderTimeout = setTimeout(() => {
-        loader.classList.remove('active');
-      }, 650);
-    }
-
-    function renderMenu() {
-      menuList.innerHTML = '';
-      Object.entries(PAGES_CONFIG).forEach(([key, config]) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'page-menu-btn' + (key === currentPageKey ? ' active' : '');
-
-        const label = document.createElement('span');
-        label.textContent = config.label;
-
-        const dot = document.createElement('span');
-        dot.className = 'page-menu-dot';
-
-        btn.appendChild(label);
-        btn.appendChild(dot);
-
-        btn.addEventListener('click', () => {
-          switchPage(key);
-          closeMenu();
-        });
-
-        menuList.appendChild(btn);
-      });
-    }
-
-    function openMenu() {
-      renderMenu();
-      menuBackdrop.classList.add('open');
-    }
-
-    function closeMenu() {
-      menuBackdrop.classList.remove('open');
-    }
-
-    function switchPage(pageKey) {
-      if (!PAGES_CONFIG[pageKey]) return;
-      currentPageKey = pageKey;
-      const page = PAGES_CONFIG[pageKey];
-
-      headerImg.src = noCacheUrl(page.header);
-      targetImage.src = noCacheUrl(page.image);
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      pageHeader.classList.remove('hidden');
-      triggerPronoteLoading(false);
-    }
-
-    avatarTrigger.addEventListener('touchend', (e) => {
-      const now = Date.now();
-      if (now - lastAvatarTap < 320) {
-        e.preventDefault();
-        openMenu();
-      }
-      lastAvatarTap = now;
+    avatarTrigger.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      openPageMenu();
     });
 
-    avatarTrigger.addEventListener('dblclick', (e) => {
-      e.preventDefault();
-      openMenu();
+    avatarTrigger.addEventListener('touchend', (e) => {
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - lastTapTime < 320) {
+        e.preventDefault();
+        openPageMenu();
+      }
+      lastTapTime = now;
+    }, { passive: false });
+
+    headerEl.addEventListener('click', (e) => {
+      if (e.target !== avatarTrigger) {
+        triggerPronoteLoading();
+      }
     });
 
     menuBackdrop.addEventListener('click', (e) => {
       if (e.target === menuBackdrop) {
-        closeMenu();
+        closePageMenu();
       }
     });
 
-    imageWrapper.addEventListener('click', () => triggerPronoteLoading(true));
-    headerImg.addEventListener('click', () => triggerPronoteLoading(true));
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const initialPage = PAGES_CONFIG[currentPageKey];
-      headerImg.src = noCacheUrl(initialPage.header);
-      targetImage.src = noCacheUrl(initialPage.image);
-      if (centerLogo) {
-        centerLogo.src = noCacheUrl('logo.png');
-      }
-      syncHeaderSpacing();
-      triggerPronoteLoading(false);
+    pageButtons.forEach((btn) => {
+      btn.addEventListener('click', () => switchPage(btn.dataset.page, true));
     });
+
+    targetImage.addEventListener('click', triggerPronoteLoading);
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
+
+    // Chargement initial sans cache
+    loaderLogoImg.src = withNoCache('logo.png');
+    switchPage('mael-a', false);
   </script>
 </body>
 </html>
+```[cite: 3]
